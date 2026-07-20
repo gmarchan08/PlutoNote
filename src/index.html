@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="dracula">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PlutoNote</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div id="appShell" class="app-shell">
+
+    <header id="titlebar" class="titlebar">
+      <div class="titlebar-left">
+        <button id="toggleSidebar" class="icon-btn" title="Mostrar/ocultar notas">☰</button>
+        <span class="brand">&lt;PlutoNote /&gt;</span>
+      </div>
+
+      <div class="titlebar-right no-drag">
+        <div class="picker-wrapper">
+          <button id="themeBtn" class="icon-btn" title="Cambiar tema">🎨</button>
+          <div id="themePanel" class="picker-panel theme-panel"></div>
+        </div>
+
+        <div class="picker-wrapper">
+          <button id="emojiBtn" class="icon-btn" title="Insertar emoji">🙂</button>
+          <div id="emojiPanel" class="picker-panel"></div>
+        </div>
+
+        <div class="picker-wrapper">
+          <button id="symbolBtn" class="icon-btn" title="Insertar símbolo">Ω</button>
+          <div id="symbolPanel" class="picker-panel"></div>
+        </div>
+
+        <div class="window-controls">
+          <button id="minBtn" class="window-control" title="Minimizar">⎯</button>
+          <button id="maxBtn" class="window-control" title="Maximizar">❑</button>
+          <button id="closeBtn" class="window-control window-control--close" title="Cerrar">✕</button>
+        </div>
+      </div>
+    </header>
+
+    <div class="app-body">
+      <aside id="sidebar" class="sidebar">
+        <div class="sidebar-header">
+          <span class="sidebar-title">Notas</span>
+          <button id="newNoteBtn" class="icon-btn" title="Nueva nota">＋</button>
+        </div>
+        <div id="notesList" class="notes-list"></div>
+      </aside>
+
+      <main class="editor-area">
+        <div class="editor-container">
+          <pre id="editorBg" class="editor-layer editor-layer--bg" aria-hidden="true"></pre>
+          <textarea id="editor" class="editor-layer editor-layer--input" spellcheck="false" placeholder="Empieza a escribir…"></textarea>
+        </div>
+        <footer class="status-bar">
+          <span id="noteTypeTag" class="status-tag">📝 Nota</span>
+          <span id="charCount" class="status-info">0 caracteres</span>
+          <div class="status-actions">
+            <button id="exportTxtBtn" class="status-btn" title="Exportar nota como .txt">⬇ TXT</button>
+            <button id="exportPdfBtn" class="status-btn" title="Exportar nota como PDF">⬇ PDF</button>
+            <span id="saveStatus" class="status-info">Guardado</span>
+          </div>
+        </footer>
+      </main>
+    </div>
+  </div>
+
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>

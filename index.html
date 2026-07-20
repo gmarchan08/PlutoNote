@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="dracula" class="h-full select-none bg-transparent">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PlutoNote v1.0</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        [data-theme="dracula"] { --bg-app: #282a36; --bg-panel: #1e1f29; --bg-input: #44475a; --text-main: #f8f8f2; --text-muted: #6272a4; --accent: #bd93f9; --border: #44475a; }
+        body { background-color: transparent; color: var(--text-main); font-family: 'JetBrains Mono', monospace; }
+        
+        .window-control { cursor: pointer; padding: 4px 8px; border-radius: 4px; }
+        .window-control:hover { background: var(--bg-input); }
+        
+        .editor-container { position: relative; width: 100%; height: 100%; overflow: hidden; }
+        #editor, #editor-bg {
+            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            padding: 1.5rem; font-size: 0.9rem; line-height: 1.6;
+            white-space: pre-wrap; word-wrap: break-word; outline: none; border: none;
+        }
+        #editor-bg { color: var(--text-main); z-index: 1; pointer-events: none; }
+        #editor { color: transparent; background: transparent; caret-color: var(--text-main); z-index: 10; resize: none; }
+
+        .symbol-picker { display: none; position: absolute; top: 40px; right: 10px; z-index: 50; width: 200px; background: var(--bg-panel); border: 1px solid var(--border); border-radius: 8px; padding: 10px; box-shadow: 0 10px 25px rgba(0,0,0,0.5); }
+        .symbol-btn { cursor: pointer; padding: 5px; font-size: 1.2rem; border-radius: 4px; text-align: center; }
+        .symbol-btn:hover { background: var(--bg-input); }
+    </style>
+</head>
+<body class="h-screen w-screen p-0 md:p-4 overflow-hidden flex items-center justify-center">
+
+    <div class="w-full h-full max-w-7xl flex flex-col bg-[var(--bg-app)] overflow-hidden shadow-2xl relative">
+        
+        <header id="titlebar" class="flex items-center justify-between px-4 py-2 border-b border-[var(--border)] bg-[var(--bg-panel)] cursor-move select-none">
+            <div class="flex items-center space-x-3">
+                <button id="toggleSidebar" class="p-1 hover:text-[var(--accent)] transition-colors cursor-pointer z-20">☰</button>
+                <span class="text-sm font-bold text-[var(--accent)]">&lt;PlutoNote /&gt;</span>
+            </div>
+            
+            <div class="flex items-center space-x-4 no-drag">
+                <button id="symbolBtn" class="text-xs px-2 py-1 bg-[var(--bg-input)] rounded hover:bg-[var(--accent)] transition-all">▲ Símbolos</button>
+                
+                <div id="symbolPicker" class="symbol-picker grid grid-cols-5 gap-2">
+                    <span class="symbol-btn">⚡</span><span class="symbol-btn">🚀</span><span class="symbol-btn">💡</span><span class="symbol-btn">📌</span><span class="symbol-btn">✨</span>
+                    <span class="symbol-btn">→</span><span class="symbol-btn">λ</span><span class="symbol-btn">{</span><span class="symbol-btn">}</span><span class="symbol-btn">[</span>
+                </div>
+
+                <div class="flex space-x-2 border-l border-[var(--border)] pl-3">
+                    <button id="minBtn" class="window-control">⎯</button>
+                    <button id="maxBtn" class="window-control">❑</button>
+                    <button id="closeBtn" class="window-control text-red-400">✕</button>
+                </div>
+            </div>
+        </header>
+
+        <div class="flex-1 flex overflow-hidden">
+            <aside id="sidebar" class="w-64 bg-[var(--bg-panel)] border-r border-[var(--border)] p-4 hidden md:block">
+                <div class="text-[10px] text-[var(--text-muted)] font-bold mb-4">NOTAS</div>
+                <div class="space-y-2">
+                    <div class="p-2 bg-[var(--bg-input)] rounded text-xs text-[var(--text-main)] border border-[var(--accent)]">Mi primera nota</div>
+                </div>
+            </aside>
+            <main class="flex-1 relative">
+                <div class="editor-container">
+                    <pre id="editor-bg"></pre>
+                    <textarea id="editor" spellcheck="false" placeholder="Empieza a escribir..."></textarea>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <script>
+        const editor = document.getElementById('editor');
+        const editorBg = document.getElementById('editor-bg');
+
+        async function invokeTauri(cmd) {
+            if (window.__TAURI__ && window.__TAURI__.core) {
+                await window.__TAURI__.core.invoke(cmd);
+            }
+        }
+
+        document.getElementById('titlebar').addEventListener('mousedown', (e) => {
+            if (e.target.tagName === 'BUTTON' || e.target.closest('#symbolPicker')) return;
+            invokeTauri('plugin:window|start_dragging');
+        });
+
+        document.getElementById('minBtn').addEventListener('click', () => invokeTauri('plugin:window|minimize'));
+        document.getElementById('maxBtn').addEventListener('click', () => invokeTauri('plugin:window|toggle_maximize'));
+        document.getElementById('closeBtn').addEventListener('click', () => invokeTauri('plugin:window|close'));
+
+        document.getElementById('toggleSidebar').addEventListener('click', () => {
+            const sidebar = document.getElementById('sidebar');
+            sidebar.classList.toggle('hidden');
+        });
+
+        const symbolBtn = document.getElementById('symbolBtn');
+        const symbolPicker = document.getElementById('symbolPicker');
+        symbolBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            symbolPicker.style.display = symbolPicker.style.display === 'grid' ? 'none' : 'grid';
+        });
+
+        document.querySelectorAll('.symbol-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const char = btn.textContent;
+                const start = editor.selectionStart;
+                const end = editor.selectionEnd;
+                editor.value = editor.value.substring(0, start) + char + editor.value.substring(end);
+                editor.focus();
+                editor.selectionStart = editor.selectionEnd = start + 1;
+                symbolPicker.style.display = 'none';
+                highlight();
+            });
+        });
+
+        function highlight() {
+            let text = editor.value.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+            text = text.replace(/([{}()[\]])/g, '<span style="color:#bd93f9;">$1</span>');
+            editorBg.innerHTML = text + "\n";
+        }
+
+        editor.addEventListener('input', highlight);
+        editor.addEventListener('scroll', () => { editorBg.scrollTop = editor.scrollTop; });
+        document.addEventListener('click', (e) => {
+            if (!symbolBtn.contains(e.target)) symbolPicker.style.display = 'none';
+        });
+    </script>
+</body>
+</html>

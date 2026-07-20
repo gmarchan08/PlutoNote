@@ -1,0 +1,23 @@
+[package]
+name = "plutonote"
+version = "1.0.0"
+description = "PlutoNote: notas, código y tareas al estilo IDE"
+authors = ["Tu nombre"]
+edition = "2021"
+
+[lib]
+name = "plutonote_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = ["macos-private-api"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+
+# Cuando migres el guardado de notas a archivos reales (ver README,
+# sección "Próximos pasos"), agrega aquí:
+# tauri-plugin-fs = "2"
+# tauri-plugin-dialog = "2"
