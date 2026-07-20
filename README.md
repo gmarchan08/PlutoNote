@@ -1,29 +1,5 @@
 # PlutoNote — v1
 
-## Qué cambió respecto a tu `index.html`
-
-Tu archivo original funcionaba, pero tenía todo mezclado: HTML, CSS y JS
-en un solo documento, cargado con Tailwind vía CDN. Para un prototipo
-está bien, pero para una app que vas a empaquetar y distribuir trae
-tres problemas concretos:
-
-1. **Tailwind por CDN (`cdn.tailwindcss.com`) requiere internet.** Tu
-   app es "un diario privado" pensado para funcionar offline — si el
-   usuario no tiene conexión al abrirla, el estilo se rompe. Lo quité
-   y pasé los mismos estilos a `css/style.css` en CSS plano, sin
-   dependencias externas.
-2. **Un solo archivo no escala.** En cuanto agregues Markdown, paleta
-   de comandos o guardado en disco, ese `<script>` de 100+ líneas se
-   vuelve difícil de tocar sin romper algo. Separar por responsabilidad
-   (editor, notas, atajos, ventana) es lo que te va a permitir crecer
-   sin miedo.
-3. **`< >` no se resaltaban de verdad.** El `highlight()` original solo
-   coloreaba `{ } ( ) [ ]`. Lo reescribí para cubrir también `< >`, `$`
-   y operadores (`+ - * / = ! & | ^ ~ %`), con un enfoque distinto: en
-   vez de "todo lo que está entre comillas es un string" (que rompe
-   frases normales como *"no lo sé"*), solo coloreo el carácter especial
-   en sí. Ver el comentario al inicio de `js/highlighter.js`.
-
 ## Estructura del proyecto
 
 ```
